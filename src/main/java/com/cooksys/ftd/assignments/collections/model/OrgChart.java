@@ -2,15 +2,16 @@ package com.cooksys.ftd.assignments.collections.model;
 
 import java.util.Map;
 import java.util.Set;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Collections;
 
 import com.cooksys.ftd.assignments.collections.util.MissingImplementationException;
 
 public class OrgChart {
 
-    // TODO: this class needs to store employee data in private fields in order for the other methods to work as intended.
-    //  Add those fields here. Consider how you want to store the data, and which collection types to use to make
-    //  implementing the other methods as easy as possible. There are several different ways to approach this problem, so
-    //  experiment and don't be afraid to change how you're storing your data if it's not working out!
+    private final Set<Employee> employees = new HashSet<>();
+    private final Map<Manager, Set<Employee>> children = new HashMap<>();
 
     /**
      * TODO: Implement this method
@@ -38,7 +39,45 @@ public class OrgChart {
      * @return true if the {@code Employee} was added successfully, false otherwise
      */
     public boolean addEmployee(Employee employee) {
-        throw new MissingImplementationException();
+        if(employee == null) {
+        	return false;
+        }
+        
+        if (hasEmployee(employee)) {
+        	return false;
+        }
+        
+        if (employee.hasManager()) {
+        	Manager mgr = employee.getManager();
+        	if (!hasEmployee(mgr)) {
+        		if(!addEmployee(mgr)) {
+        			return false;
+        		}
+        	}
+        } else {
+        	if (!(employee instanceof Manager)) {
+        		return false;
+        	}
+        }
+        
+        boolean added = employees.add(employee);
+        if(!added) {
+        	return false;
+        }
+        
+        if (employee instanceof Manager) {
+        	Manager asManager = (Manager) employee;
+        	children.putIfAbsent(asManager, new HashSet<>());
+        }
+        
+        if (employee.hasManager()) {
+        	Manager mgr = employee.getManager();
+        	
+        	children.putIfAbsent(mgr, new HashSet<>());
+        	children.get(mgr).add(employee);
+        }
+        
+        return true;
     }
 
     /**
@@ -50,7 +89,8 @@ public class OrgChart {
      * @return true if the {@code Employee} has been added to the {@code OrgChart}, false otherwise
      */
     public boolean hasEmployee(Employee employee) {
-        throw new MissingImplementationException();
+        if (employee == null) return false;
+        return employees.contains(employee);
     }
 
     /**
@@ -64,7 +104,7 @@ public class OrgChart {
      *         been added to the {@code OrgChart}
      */
     public Set<Employee> getAllEmployees() {
-        throw new MissingImplementationException();
+        return new HashSet<>(employees);
     }
 
     /**
@@ -78,7 +118,13 @@ public class OrgChart {
      *         have been added to the {@code OrgChart}
      */
     public Set<Manager> getAllManagers() {
-        throw new MissingImplementationException();
+        Set<Manager> result = new HashSet<>();
+        for (Employee e : employees) {
+        	if (e instanceof Manager) {
+        		result.add((Manager) e);
+        	}
+        }
+        return result;
     }
 
     /**
@@ -99,7 +145,17 @@ public class OrgChart {
      *         or if there are no subordinates for the given {@code Manager}
      */
     public Set<Employee> getDirectSubordinates(Manager manager) {
-        throw new MissingImplementationException();
+        if (manager == null) {
+        	return Collections.emptySet();
+        }
+        if (!hasEmployee(manager)) {
+        	return Collections.emptySet();
+        }
+        Set<Employee> subordinates = children.get(manager);
+        if (subordinates == null) {
+        	return Collections.emptySet();
+        }
+        return new HashSet<>(subordinates);
     }
 
     /**
@@ -119,7 +175,16 @@ public class OrgChart {
      *         associated {@code Manager}, or an empty map if the {@code OrgChart} is empty.
      */
     public Map<Manager, Set<Employee>> getFullHierarchy() {
-        throw new MissingImplementationException();
+        Map<Manager, Set<Employee>> copy = new HashMap<>();
+        
+        for (Manager manager : getAllManagers()) {
+        		Set<Employee> subs = children.get(manager);
+        		if (subs == null) {
+        			copy.put(manager, new HashSet<>());
+        		} else {
+        			copy.put(manager,  new HashSet<>(subs));
+        		}
+        	}
+        	return copy;
+        }
     }
-
-}

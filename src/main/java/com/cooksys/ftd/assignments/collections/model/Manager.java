@@ -1,6 +1,8 @@
 package com.cooksys.ftd.assignments.collections.model;
 
 import java.util.List;
+import java.util.Objects;
+import java.util.ArrayList;
 
 import com.cooksys.ftd.assignments.collections.util.MissingImplementationException;
 
@@ -13,15 +15,12 @@ import com.cooksys.ftd.assignments.collections.util.MissingImplementationExcepti
  */
 public class Manager implements Employee {
 
-    // TODO: Does this class need private fields? If so, add them here
-
-    /**
-     * TODO: Implement this constructor.
-     *
-     * @param name the name of the manager to be created
-     */
+    private final String name;
+    private final Manager manager;
+	
     public Manager(String name) {
-        throw new MissingImplementationException();
+        this.name = name;
+        this.manager = null;
     }
 
     /**
@@ -31,7 +30,8 @@ public class Manager implements Employee {
      * @param manager the direct manager of the manager to be created
      */
     public Manager(String name, Manager manager) {
-        throw new MissingImplementationException();
+        this.name = name;
+        this.manager = manager;
     }
 
     /**
@@ -41,7 +41,7 @@ public class Manager implements Employee {
      */
     @Override
     public String getName() {
-        throw new MissingImplementationException();
+       return name;
     }
 
     /**
@@ -51,7 +51,7 @@ public class Manager implements Employee {
      */
     @Override
     public boolean hasManager() {
-        throw new MissingImplementationException();
+        return manager != null;
     }
 
     /**
@@ -61,7 +61,7 @@ public class Manager implements Employee {
      */
     @Override
     public Manager getManager() {
-        throw new MissingImplementationException();
+        return manager;
     }
 
     /**
@@ -79,11 +79,36 @@ public class Manager implements Employee {
      */
     @Override
     public List<Manager> getChainOfCommand() {
-        throw new MissingImplementationException();
+        List<Manager> chain = new ArrayList<>();
+        Manager current = this.getManager();
+        while (current != null) {
+        	chain.add(current);
+        	current = current.getManager();
+        }
+        return chain;
     }
+
+	@Override
+	public int hashCode() {
+		return Objects.hash(manager, name);
+	}
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj)
+			return true;
+		if (obj == null)
+			return false;
+		if (getClass() != obj.getClass())
+			return false;
+		Manager other = (Manager) obj;
+		return Objects.equals(manager, other.manager) && Objects.equals(name, other.name);
+	}
 
     // TODO: Does this class need custom .equals() and .hashcode() methods? If so, implement them here.
 
     // TODO [OPTIONAL]: Consider adding a custom .toString() method here if you want to debug your code with System.out.println() statements
 
+    
+    
 }
